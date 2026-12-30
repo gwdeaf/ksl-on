@@ -56,6 +56,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card .cic .ic{width:1.375rem;height:1.375rem}
 .card b{display:block;font-weight:500;font-size:1rem}
 .card span{font-size:.8125rem;color:var(--ink2)}
+.card.color{border:0;color:#fff;box-shadow:0 .25rem 1rem rgba(0,0,0,.12);min-height:8.5rem;position:relative}
+.card.color:active{transform:scale(.97)}
+.card.color .cic{background:rgba(255,255,255,.24);color:#fff}
+.card.color b{font-weight:700;font-size:1.0625rem;text-shadow:0 1px 3px rgba(0,0,0,.15)}
+.card.color span{color:rgba(255,255,255,.85);display:block;margin-top:.125rem;font-size:.75rem}
+.card.color em{display:inline-block;margin-top:.5rem;background:rgba(255,255,255,.24);border-radius:1rem;padding:.125rem .625rem;font-style:normal;font-size:.8125rem;font-weight:600}
 .sec{display:flex;align-items:center;padding:1rem 1rem .25rem}
 .sec h2{font-size:.9375rem;font-weight:700;flex:1}
 .sec a{font-size:.8125rem;color:var(--accent)}
@@ -223,13 +229,13 @@ const PAGE = 30;                                   // 목록에서 한 번에 �
 const POPULAR = ['춘천', '원주', '강릉', '수어뉴스']; // 검색 처음 화면의 추천 검색어
 const SYNONYMS = [['농인', '농아인', '청각장애인', '청각장애'], ['수어', '수화'], ['수어통역', '수화통역']];
 const MENUS = [
-  { id: 'news',  name: '강원수어뉴스', icon: 'news',      color: '#B3382A', tint: '#FBECE9', desc: '수어뉴스 · 현장 · 브리핑',
+  { id: 'news', grad: 'linear-gradient(145deg,#f87055,#e8523a)',  name: '강원수어뉴스', icon: 'news',      color: '#B3382A', tint: '#FBECE9', desc: '수어뉴스 · 현장 · 브리핑',
     cats: ['강원수어뉴스'] },
-  { id: 'place', name: '지명수어',     icon: 'map-pin',   color: '#0B7459', tint: '#E4F3EE', desc: '시군별 지명 수어',
+  { id: 'place', grad: 'linear-gradient(145deg,#52c48a,#3a9e6e)', name: '지명수어',     icon: 'map-pin',   color: '#0B7459', tint: '#E4F3EE', desc: '시군별 지명 수어',
     cats: ['춘천','원주','강릉','동해','태백','속초','삼척','홍천','횡성','영월','평창','철원','고성','양양','정선','인제','양구','미분류'] },
-  { id: 'sign',  name: '톡톡수어',     icon: 'hand-stop', color: '#2459B8', tint: '#E8EFFB', desc: '연도별 수어 영상',
+  { id: 'sign', grad: 'linear-gradient(145deg,#6b9eff,#3a6ee8)',  name: '톡톡수어',     icon: 'hand-stop', color: '#2459B8', tint: '#E8EFFB', desc: '연도별 수어 영상',
     cats: ['2026','2025','2024','2023','2022','2021','2020','2019','2018','2017','2016'] },
-  { id: 'info',  name: '톡톡정보',     icon: 'bulb',      color: '#8A5A0B', tint: '#FAF0DC', desc: '정보 · 교육 · 행사',
+  { id: 'info', grad: 'linear-gradient(145deg,#f5a93a,#c87e1a)',  name: '톡톡정보',     icon: 'bulb',      color: '#8A5A0B', tint: '#FAF0DC', desc: '정보 · 교육 · 행사',
     cats: ['정보영상','교육 및 행사','기타영상'] }
 ];
 
@@ -463,7 +469,7 @@ function Home() {
   const latest = [...db.videos].sort(byNew).slice(0, 6);
   const cards = MENUS.map(m => {
     const n = db.videos.filter(v => v.menu === m.id).length;
-    return '<a class="card" href="' + url('m', m.id) + '" data-nav><div class="cic" style="background:' + m.tint + ';color:' + m.color + '">' + ic(m.icon) + '</div><div><b>' + m.name + '</b><span>영상 ' + n + '편</span></div></a>';
+    return '<a class="card color" href="' + url('m', m.id) + '" data-nav style="background:' + m.grad + '"><div class="cic">' + ic(m.icon) + '</div><div><b>' + m.name + '</b><span>' + escH(m.desc) + '</span><em>' + n + '편</em></div></a>';
   }).join('');
   $('#app').innerHTML =
     '<header class="top"><div class="wrap">' + logoHtml() + '<span class="sp"></span>' + (isAdmin ? '<button class="pill" data-act="adminSheet">관리자</button>' : '') +
