@@ -549,9 +549,11 @@ function drawSearchBody(v) {
       '<div class="hint">띄어쓰기와 순서는 상관없어요. 초성(예: ㅅㅇㄱ)으로도 찾을 수 있어요.</div>';
     return;
   }
-  const sg = suggest(v), words = [norm(v)];
+  const sg = suggest(v), words = [norm(v)], live = search(v);
   el.innerHTML = '<a class="srow first" href="' + url('s', v.trim()) + '" data-nav>' + ic('search') + '<span class="t">“' + escH(v.trim()) + '” 검색</span></a>' +
-    sg.map(x => '<a class="srow" href="' + url('s', x) + '" data-nav>' + ic('search') + '<span class="t">' + hl(x, words) + '</span></a>').join('');
+    sg.map(x => '<a class="srow" href="' + url('s', x) + '" data-nav>' + ic('search') + '<span class="t">' + hl(x, words) + '</span></a>').join('') +
+    (live.list.length ? sec('바로 보기 · ' + live.list.length + '개') + '<div class="vlist">' + live.list.slice(0, 6).map(x => rowHtml(x.v, { words: live.words })).join('') + '</div>' +
+      (live.list.length > 6 ? '<div class="btnrow"><a class="btn" href="' + url('s', v.trim()) + '" data-nav>결과 ' + live.list.length + '개 모두 보기</a></div>' : '') : '');
 }
 function doSearch(q) { q = (q || '').trim(); if (q) navTo(url('s', q)); }
 function Results(p) {
