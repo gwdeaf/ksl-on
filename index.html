@@ -222,8 +222,8 @@ mark{background:var(--mark-bg);color:var(--mark);border-radius:.1875rem;padding:
 <script>
 'use strict';
 /* ============ 설정 (여기만 고치면 돼요) ============ */
-const SUPA_URL = 'https://njrbqfyxxwobthzrhqzm.supabase.co';
-const SUPA_KEY = 'sb_publishable_fLoNrGq_VxNo2AfqQ0oU4A_Zq5r7SDt';
+const SUPA_URL = 'https://uamlualqqcqmpdkprjfs.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhbWx1YWxxcWNxbXBka3ByamZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNjE0OTMsImV4cCI6MjExMDYzNzQ5M30._f4p4pfcKaYbmjKRXOPpkMo7Ydcc26oVVI6lRFYsLkY';
 const DEFAULT_PW = 'admin1234';
 const PAGE = 30;                                   // 목록에서 한 번에 보여줄 영상 수
 const POPULAR = ['춘천', '원주', '강릉', '수어뉴스']; // 검색 처음 화면의 추천 검색어
@@ -292,10 +292,10 @@ const S = { key: '', q: '', sort: 'new', limit: PAGE, rkey: '', rf: 'all', rl: P
 const byNew = (a, b) => (b._t - a._t) || 0;
 
 async function loadAll() {
-  const [cats, vids] = await Promise.all([sbAll('categories', 'sort.asc'), sbAll('videos', 'created_at.asc,id.asc')]);
+  const [cats, vids] = await Promise.all([sbAll('ksl_categories', 'sort.asc'), sbAll('ksl_videos', 'created_at.asc,id.asc')]);
   if (cats.length === 0) {
     const rows = []; MENUS.forEach(m => m.cats.forEach((c, i) => rows.push({ menu: m.id, cat: c, sort: i })));
-    try { await sbFetch('categories', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify(rows) }); rows.forEach(r => cats.push(r)); } catch (e) {}
+    try { await sbFetch('ksl_categories', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify(rows) }); rows.forEach(r => cats.push(r)); } catch (e) {}
   }
   db.hasContent = vids.length ? ('content' in vids[0]) : true;
   db.videos = vids.map(v => Object.assign({}, v, { title: v.title || '', cat: v.cat || '', content: v.content || '', _t: Date.parse(v.created_at) || Number(v.id) || 0 }));
@@ -623,11 +623,11 @@ async function saveVideo(id, more) {
   if (db.hasContent) row.content = content;
   try {
     if (id) {
-      await sbFetch('videos?id=eq.' + encodeURIComponent(id), { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify(row) });
+      await sbFetch('ksl_videos?id=eq.' + encodeURIComponent(id), { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify(row) });
       Object.assign(vidById(id), row);
     } else {
       const nv = Object.assign({ id: Date.now().toString(), date: new Date().toLocaleDateString('ko-KR') }, row);
-      const res = await sbFetch('videos', { method: 'POST', prefer: 'return=representation', body: JSON.stringify(nv) });
+      const res = await sbFetch('ksl_videos', { method: 'POST', prefer: 'return=representation', body: JSON.stringify(nv) });
       const saved = Array.isArray(res) && res[0] ? res[0] : nv;
       db.videos.push(Object.assign({ content: '' }, saved, { _t: Date.now() }));
     }
@@ -639,7 +639,7 @@ async function saveVideo(id, more) {
 async function delVideo(id, goBack) {
   const v = vidById(id); if (!v || !confirm('“' + v.title + '” 영상을 삭제할까요?')) return;
   try {
-    await sbFetch('videos?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=minimal' });
+    await sbFetch('ksl_videos?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=minimal' });
     db.videos = db.videos.filter(x => x.id !== v.id); rebuildIndex(); toast('삭제했어요');
     if (goBack) navTo(url('m', v.menu, v.cat), true); else route();
   } catch (e) { toast('삭제하지 못했어요: ' + e.message, 'error'); }
@@ -658,18 +658,18 @@ function catManager(mid) {
 async function addCat(mid, name) {
   name = name.trim(); if (!name) return;
   if (db.menus[mid].includes(name)) return toast('이미 있는 분류예요.', 'error');
-  try { await sbFetch('categories', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ menu: mid, cat: name, sort: db.menus[mid].length }) }); db.menus[mid].push(name); catRowKeys.add(mid + SEP + name); S.dirty = true; rebuildIndex(); catManager(mid); }
+  try { await sbFetch('ksl_categories', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ menu: mid, cat: name, sort: db.menus[mid].length }) }); db.menus[mid].push(name); catRowKeys.add(mid + SEP + name); S.dirty = true; rebuildIndex(); catManager(mid); }
   catch (e) { toast('추가하지 못했어요: ' + e.message, 'error'); }
 }
 async function ensureCatRows(mid) {
   const miss = db.menus[mid].map((c, i) => ({ menu: mid, cat: c, sort: i })).filter(r => !catRowKeys.has(mid + SEP + r.cat));
-  if (miss.length) { await sbFetch('categories', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify(miss) }); miss.forEach(r => catRowKeys.add(mid + SEP + r.cat)); }
+  if (miss.length) { await sbFetch('ksl_categories', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify(miss) }); miss.forEach(r => catRowKeys.add(mid + SEP + r.cat)); }
 }
 async function moveCat(mid, i, d) {
   const a = db.menus[mid], j = i + d; if (j < 0 || j >= a.length) return;
   try {
     await ensureCatRows(mid); const t = a[i]; a[i] = a[j]; a[j] = t;
-    await Promise.all(a.map((c, k) => sbFetch('categories?menu=eq.' + encodeURIComponent(mid) + '&cat=eq.' + encodeURIComponent(c), { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ sort: k }) })));
+    await Promise.all(a.map((c, k) => sbFetch('ksl_categories?menu=eq.' + encodeURIComponent(mid) + '&cat=eq.' + encodeURIComponent(c), { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ sort: k }) })));
     S.dirty = true; catManager(mid);
   } catch (e) { toast('순서를 저장하지 못했어요: ' + e.message, 'error'); }
 }
@@ -678,8 +678,8 @@ async function renameCat(mid, i) {
   if (!nv || nv === old) return; if (db.menus[mid].includes(nv)) return toast('이미 있는 분류예요.', 'error');
   try {
     const q = 'menu=eq.' + encodeURIComponent(mid) + '&cat=eq.' + encodeURIComponent(old);
-    await sbFetch('categories?' + q, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ cat: nv }) });
-    await sbFetch('videos?' + q, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ cat: nv }) });
+    await sbFetch('ksl_categories?' + q, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ cat: nv }) });
+    await sbFetch('ksl_videos?' + q, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ cat: nv }) });
     db.menus[mid][i] = nv; db.videos.forEach(v => { if (v.menu === mid && v.cat === old) v.cat = nv; });
     catRowKeys.delete(mid + SEP + old); catRowKeys.add(mid + SEP + nv); rebuildIndex(); S.dirty = true; catManager(mid); toast('이름을 바꿨어요');
   } catch (e) { toast('바꾸지 못했어요: ' + e.message, 'error'); }
@@ -689,7 +689,7 @@ async function deleteCat(mid, i) {
   if (!confirm('“' + c + '” 분류를 삭제할까요?' + (n ? '\n이 분류의 영상 ' + n + '개도 함께 삭제돼요.' : ''))) return;
   try {
     const q = 'menu=eq.' + encodeURIComponent(mid) + '&cat=eq.' + encodeURIComponent(c);
-    await sbFetch('videos?' + q, { method: 'DELETE', prefer: 'return=minimal' }); await sbFetch('categories?' + q, { method: 'DELETE', prefer: 'return=minimal' });
+    await sbFetch('ksl_videos?' + q, { method: 'DELETE', prefer: 'return=minimal' }); await sbFetch('ksl_categories?' + q, { method: 'DELETE', prefer: 'return=minimal' });
     db.menus[mid].splice(i, 1); db.videos = db.videos.filter(v => !(v.menu === mid && v.cat === c)); catRowKeys.delete(mid + SEP + c); rebuildIndex(); S.dirty = true; catManager(mid); toast('삭제했어요');
   } catch (e) { toast('삭제하지 못했어요: ' + e.message, 'error'); }
 }
